@@ -70,7 +70,7 @@ class Seo
                     'logo' => $company.'/icon-512.png',
                     'email' => 'hello@comordo.com',
                     'sameAs' => [
-                        'https://www.linkedin.com/company/comordoapp',
+                        'https://www.linkedin.com/company/imagesafeuk',
                         'https://www.facebook.com/imagesafeuk',
                         'https://www.instagram.com/comordoapp',
                         'https://x.com/comordoapp',
@@ -134,7 +134,7 @@ class Seo
                     'logo' => $company.'/icon-512.png',
                     'email' => 'hello@comordo.com',
                     'sameAs' => [
-                        'https://www.linkedin.com/company/comordoapp',
+                        'https://www.linkedin.com/company/imagesafeuk',
                         'https://www.facebook.com/imagesafeuk',
                         'https://www.instagram.com/comordoapp',
                         'https://x.com/comordoapp',
