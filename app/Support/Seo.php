@@ -71,7 +71,7 @@ class Seo
                     'email' => 'hello@comordo.com',
                     'sameAs' => [
                         'https://www.linkedin.com/company/imagesafeuk',
-                        'https://www.facebook.com/imagesafeuk',
+                        'https://www.facebook.com/imagesafebycomordo',
                         'https://www.instagram.com/imagesafeapp',
                     ],
                 ],
@@ -134,7 +134,7 @@ class Seo
                     'email' => 'hello@comordo.com',
                     'sameAs' => [
                         'https://www.linkedin.com/company/imagesafeuk',
-                        'https://www.facebook.com/imagesafeuk',
+                        'https://www.facebook.com/imagesafebycomordo',
                         'https://www.instagram.com/imagesafeapp',
                     ],
                 ],
