@@ -55,9 +55,6 @@ const openCookieSettings = () => window.dispatchEvent(new Event('imagesafe:cooki
             <a href="https://www.instagram.com/comordoapp" target="_blank" rel="noopener" aria-label="Comordo on Instagram" class="inline-flex text-mist hover:text-navy">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>
             </a>
-            <a href="https://x.com/comordoapp" target="_blank" rel="noopener" aria-label="Comordo on X" class="inline-flex text-mist hover:text-navy">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.2 2.5h3.3l-7.2 8.2L23 21.5h-6.6l-5.2-6.8-6 6.8H1.9l7.7-8.8L1.3 2.5H8l4.7 6.2 5.5-6.2Zm-1.2 17h1.8L7.1 4.4H5.2L17 19.5Z"/></svg>
-            </a>
           </div>
           <div>
             <span class="block sm:inline">UK English</span><span class="hidden sm:inline"> · </span><span class="block sm:inline">UK statutory requirements</span>

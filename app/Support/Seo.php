@@ -73,7 +73,6 @@ class Seo
                         'https://www.linkedin.com/company/imagesafeuk',
                         'https://www.facebook.com/imagesafeuk',
                         'https://www.instagram.com/comordoapp',
-                        'https://x.com/comordoapp',
                     ],
                 ],
                 [
@@ -137,7 +136,6 @@ class Seo
                         'https://www.linkedin.com/company/imagesafeuk',
                         'https://www.facebook.com/imagesafeuk',
                         'https://www.instagram.com/comordoapp',
-                        'https://x.com/comordoapp',
                     ],
                 ],
                 [

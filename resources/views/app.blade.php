@@ -49,7 +49,6 @@
         <meta property="og:image:height" content="630">
         <meta property="og:image:alt" content="{{ $seo['image_alt'] }}">
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:site" content="{{ $seo['twitter'] }}">
         <meta name="twitter:title" content="{{ $seo['title'] }}">
         <meta name="twitter:description" content="{{ $seo['description'] }}">
         <meta name="twitter:image" content="{{ $seo['image'] }}">
