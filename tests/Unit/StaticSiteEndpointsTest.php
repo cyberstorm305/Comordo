@@ -110,8 +110,10 @@ class StaticSiteEndpointsTest extends TestCase
         $r = comordo_mailchimp_member('Foo@Example.ORG', ['api_key' => 'abc-us21', 'audience_id' => 'aud1', 'tags' => ['comordo.com']]);
         $this->assertSame('https://us21.api.mailchimp.com/3.0/lists/aud1/members/'.md5('foo@example.org'), $r['url']);
         $this->assertSame('anystring:abc-us21', $r['auth']);
-        $this->assertSame('subscribed', $r['payload']['status']);
-        $this->assertSame('subscribed', $r['payload']['status_if_new']);
+        // Double opt-in: new members are 'pending' (Mailchimp emails a confirmation link) and an
+        // existing member's status is never set, so nobody is (re)subscribed without confirming.
+        $this->assertSame('pending', $r['payload']['status_if_new']);
+        $this->assertArrayNotHasKey('status', $r['payload']);
         $this->assertSame('Foo@Example.ORG', $r['payload']['email_address']);
         $this->assertSame(['comordo.com'], $r['payload']['tags']);
     }
@@ -168,27 +170,105 @@ class StaticSiteEndpointsTest extends TestCase
         $this->assertSame(200, $r['status']);
     }
 
+    private const SITE = ['REMOTE_ADDR' => '203.0.113.20', 'HTTP_ORIGIN' => 'https://comordo.com'];
+
+    private function subCfg(array $over = []): array
+    {
+        return array_merge(['mailchimp' => ['api_key' => 'abc-us21', 'audience_id' => 'aud1', 'tags' => ['t']], 'data_dir' => $this->tmpDir()], $over);
+    }
+
     public function test_subscribe_handler(): void
     {
-        $cfg = ['mailchimp' => ['api_key' => 'abc-us21', 'audience_id' => 'aud1', 'tags' => ['t']]];
+        $cfg = $this->subCfg();
         $ok = fn () => ['status' => 200, 'body' => []];
 
-        $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], $cfg, $ok);
+        $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], self::SITE, $cfg, $ok);
         $this->assertSame(['status' => 200, 'body' => ['ok' => true]], $r);
 
-        $r = comordo_handle_subscribe(['email' => 'bad', 'consent' => true], $cfg, $ok);
+        $r = comordo_handle_subscribe(['email' => 'bad', 'consent' => true], self::SITE, $cfg, $ok);
         $this->assertSame([422, 'Please enter a valid email address so we can reach you.'], [$r['status'], $r['body']['message']]);
 
-        $r = comordo_handle_subscribe(['email' => 'a@b.co'], $cfg, $ok);
+        $r = comordo_handle_subscribe(['email' => 'a@b.co'], self::SITE, $cfg, $ok);
         $this->assertSame([422, 'Please tick the box to confirm you’re happy for us to contact you.'], [$r['status'], $r['body']['message']]);
 
-        foreach ([null, [], ['mailchimp' => ['api_key' => 'nodash', 'audience_id' => 'x']]] as $bad) {
-            $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], $bad, $ok);
+        foreach ([['mailchimp' => null], ['mailchimp' => []], ['mailchimp' => ['api_key' => 'nodash', 'audience_id' => 'x']]] as $bad) {
+            $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], self::SITE, $this->subCfg($bad), $ok);
             $this->assertSame([500, 'Newsletter signup is not configured yet.'], [$r['status'], $r['body']['message']]);
         }
 
-        $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], $cfg, fn () => ['status' => 400, 'body' => []]);
+        $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], self::SITE, $this->subCfg(), fn () => ['status' => 400, 'body' => []]);
         $this->assertSame([502, 'We couldn’t register that email right now. Please try again shortly.'], [$r['status'], $r['body']['message']]);
+    }
+
+    public function test_subscribe_rejects_cross_site_posts(): void
+    {
+        $called = false;
+        $http = function () use (&$called) {
+            $called = true;
+
+            return ['status' => 200, 'body' => []];
+        };
+        $in = ['email' => 'a@b.co', 'consent' => true];
+
+        foreach ([
+            ['REMOTE_ADDR' => '203.0.113.21'],
+            ['REMOTE_ADDR' => '203.0.113.21', 'HTTP_ORIGIN' => 'https://evil.example'],
+            ['REMOTE_ADDR' => '203.0.113.21', 'HTTP_ORIGIN' => 'null'],
+            ['REMOTE_ADDR' => '203.0.113.21', 'HTTP_ORIGIN' => 'https://comordo.com.evil.example'],
+            ['REMOTE_ADDR' => '203.0.113.21', 'HTTP_REFERER' => 'https://evil.example/?https://comordo.com/'],
+        ] as $server) {
+            $r = comordo_handle_subscribe($in, $server, $this->subCfg(), $http);
+            $this->assertSame(403, $r['status'], json_encode($server));
+            $this->assertFalse($r['body']['ok']);
+        }
+        $this->assertFalse($called);
+
+        $r = comordo_handle_subscribe($in, ['REMOTE_ADDR' => '203.0.113.21', 'HTTP_REFERER' => 'https://www.comordo.com/privacy'], $this->subCfg(), $http);
+        $this->assertSame(200, $r['status']);
+        $r = comordo_handle_subscribe($in, ['REMOTE_ADDR' => '203.0.113.21', 'HTTP_ORIGIN' => 'http://localhost:8099'], $this->subCfg(['allowed_hosts' => ['localhost']]), $http);
+        $this->assertSame(200, $r['status']);
+    }
+
+    public function test_subscribe_honeypot_is_fake_success_without_calling_mailchimp(): void
+    {
+        $called = false;
+        $http = function () use (&$called) {
+            $called = true;
+
+            return ['status' => 200, 'body' => []];
+        };
+        $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true, 'website' => 'spam'], self::SITE, $this->subCfg(), $http);
+        $this->assertSame(['status' => 200, 'body' => ['ok' => true]], $r);
+        $this->assertFalse($called);
+    }
+
+    public function test_subscribe_is_rate_limited_per_ip_and_fails_closed(): void
+    {
+        $cfg = $this->subCfg();
+        $ok = fn () => ['status' => 200, 'body' => []];
+        for ($i = 0; $i < 5; $i++) {
+            $r = comordo_handle_subscribe(['email' => "a{$i}@b.co", 'consent' => true], self::SITE, $cfg, $ok);
+            $this->assertSame(200, $r['status']);
+        }
+        $r = comordo_handle_subscribe(['email' => 'z@b.co', 'consent' => true], self::SITE, $cfg, $ok);
+        $this->assertSame(429, $r['status']);
+        $this->assertFalse($r['body']['ok']);
+
+        $r = comordo_handle_subscribe(['email' => 'z@b.co', 'consent' => true], ['HTTP_ORIGIN' => 'https://comordo.com', 'REMOTE_ADDR' => '203.0.113.22'], $cfg, $ok);
+        $this->assertSame(200, $r['status']);
+
+        foreach ([['data_dir' => '/nonexistent/x'], ['data_dir' => null]] as $bad) {
+            $called = false;
+            $http = function () use (&$called) {
+                $called = true;
+
+                return ['status' => 200, 'body' => []];
+            };
+            $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], self::SITE, $this->subCfg($bad), $http);
+            $this->assertSame(503, $r['status']);
+            $this->assertSame('We couldn’t register that email right now. Please try again shortly.', $r['body']['message']);
+            $this->assertFalse($called);
+        }
     }
 
     public function test_lib_cannot_be_requested_directly(): void
@@ -214,7 +294,7 @@ class StaticSiteEndpointsTest extends TestCase
 
             return ['status' => 200, 'body' => []];
         };
-        $r = comordo_handle_contact($this->valid(['website' => '0']), [], ['postmark_token' => 't'], $http);
+        $r = comordo_handle_contact($this->valid(['website' => '0']), [], ['postmark_token' => 't', 'data_dir' => $this->tmpDir()], $http);
         $this->assertSame(['status' => 200, 'body' => ['ok' => true]], $r);
         $this->assertFalse($called);
     }
@@ -227,7 +307,7 @@ class StaticSiteEndpointsTest extends TestCase
 
     public function test_empty_datacentre_suffix_is_not_configured(): void
     {
-        $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], ['mailchimp' => ['api_key' => 'abc-', 'audience_id' => 'x']], fn () => ['status' => 200, 'body' => []]);
+        $r = comordo_handle_subscribe(['email' => 'a@b.co', 'consent' => true], self::SITE, $this->subCfg(['mailchimp' => ['api_key' => 'abc-', 'audience_id' => 'x']]), fn () => ['status' => 200, 'body' => []]);
         $this->assertSame([500, 'Newsletter signup is not configured yet.'], [$r['status'], $r['body']['message']]);
     }
 }

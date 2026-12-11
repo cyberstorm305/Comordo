@@ -15,6 +15,8 @@ createServer(page =>
         resolve,
         setup: ({ App, props, plugin }) => withRoot(createSSRApp, App, props, plugin),
     }),
-    // site:export --ssr-bundle runs its own copy on a free port.
-    { port: Number(process.env.INERTIA_SSR_PORT) || 13714 },
+    // site:export --ssr-bundle runs its own copy on a free port. Loopback only: Inertia's server
+    // defaults to 0.0.0.0 and answers an unauthenticated /shutdown, and every caller (Laravel,
+    // deploy.sh's /health check, site:export) talks to 127.0.0.1.
+    { port: Number(process.env.INERTIA_SSR_PORT) || 13714, host: '127.0.0.1' },
 );

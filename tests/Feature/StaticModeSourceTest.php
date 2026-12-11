@@ -54,7 +54,7 @@ class StaticModeSourceTest extends TestCase
         $form = $this->js('Components/NewsletterForm.vue');
         $this->assertSame(1, preg_match('/JSON\.stringify\(\{(.*?)\}\)/s', $form, $m));
         preg_match_all('/(\w+):/', $m[1], $keys);
-        $this->assertEqualsCanonicalizing(['email', 'consent'], $keys[1]);
+        $this->assertEqualsCanonicalizing(['email', 'consent', 'website'], $keys[1]);
 
         $lib = file_get_contents(base_path('resources/static-site/_lib.php'));
         $this->assertSame(1, preg_match('/function comordo_handle_subscribe.*/s', $lib, $h));
