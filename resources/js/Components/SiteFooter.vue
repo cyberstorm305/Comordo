@@ -42,7 +42,7 @@ const openCookieSettings = () => window.dispatchEvent(new Event('imagesafe:cooki
     <div class="border-t border-sand">
       <div class="container-site py-4 flex flex-col gap-3 font-mono text-[11.5px] text-mist sm:flex-row sm:flex-wrap sm:justify-between">
         <div>
-          <span class="block sm:inline">© 2026 Comordo Ltd</span><span class="hidden sm:inline"> · </span><span class="block sm:inline">Registered in England and Wales</span><span class="hidden sm:inline"> · </span><span class="block sm:inline">Company no. 1729746</span>
+          <span class="block sm:inline">© 2026 Comordo Ltd</span><span class="hidden sm:inline"> · </span><span class="block sm:inline">Registered in England and Wales</span><span class="hidden sm:inline"> · </span><span class="block sm:inline">Company no. 17297466</span>
         </div>
         <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
           <div class="flex items-center gap-3.5">
