@@ -72,7 +72,7 @@ class Seo
                     'sameAs' => [
                         'https://www.linkedin.com/company/imagesafeuk',
                         'https://www.facebook.com/imagesafeuk',
-                        'https://www.instagram.com/comordoapp',
+                        'https://www.instagram.com/imagesafeapp',
                     ],
                 ],
                 [
@@ -135,7 +135,7 @@ class Seo
                     'sameAs' => [
                         'https://www.linkedin.com/company/imagesafeuk',
                         'https://www.facebook.com/imagesafeuk',
-                        'https://www.instagram.com/comordoapp',
+                        'https://www.instagram.com/imagesafeapp',
                     ],
                 ],
                 [

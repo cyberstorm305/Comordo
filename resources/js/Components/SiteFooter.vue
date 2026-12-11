@@ -52,7 +52,7 @@ const openCookieSettings = () => window.dispatchEvent(new Event('imagesafe:cooki
             <a href="https://www.facebook.com/imagesafeuk" target="_blank" rel="noopener" aria-label="Comordo on Facebook" class="inline-flex text-mist hover:text-navy">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.5 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10.02 10.02 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02Z"/></svg>
             </a>
-            <a href="https://www.instagram.com/comordoapp" target="_blank" rel="noopener" aria-label="Comordo on Instagram" class="inline-flex text-mist hover:text-navy">
+            <a href="https://www.instagram.com/imagesafeapp" target="_blank" rel="noopener" aria-label="Comordo on Instagram" class="inline-flex text-mist hover:text-navy">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>
             </a>
           </div>
